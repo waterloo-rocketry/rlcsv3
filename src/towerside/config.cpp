@@ -8,12 +8,12 @@ namespace config {
 struct Actuators {
   actuator::I2C ov101{2};
   actuator::I2C ov102{3};
-  actuator::I2C ov103{4};
+  actuator::I2C ov103{9};
   actuator::I2C nv201{5};
   actuator::I2C cdv401{6};
   actuator::I2C cdv402{7};
   actuator::I2C qd301{8};
-  actuator::I2C pyro_valve{9};
+  actuator::I2C pyro_valve{4};
   actuator::I2C rocket_charging{10};
   actuator::Ignition ignition_primary{1};
   actuator::Ignition ignition_secondary{11};
