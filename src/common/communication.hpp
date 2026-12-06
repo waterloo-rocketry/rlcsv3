@@ -58,6 +58,10 @@ public:
 
     return false;
   }
+
+  bool buffer_full() {
+    return (buffer_position >= BUFF_SIZE);
+  }
 };
 
 #endif
