@@ -10,6 +10,8 @@
   uint8_t I2CrxBuffer[32];
   uint8_t I2CtxBuffer[32];
 
+  static const uint16_t MAX_SERIAL_DRAIN_SIZE = UINT16_MAX;
+
   void setup() {
     Serial.begin(115200);
     Serial2.begin(9600);
@@ -37,8 +39,15 @@
     // We loop here so that the variables defined above are in scope
     while (true) {
       // Drain all incoming bytes waiting in the hardware serial buffer
-      while (Serial2.available()) {
+      while (Serial2.available() && !communicator.buffer_full()) {
         communicator.read_byte();
+      }
+
+      // drain the buffer
+      if (communicator.buffer_full()){
+        for (uint16_t j = 0; (Serial2.available() && (j < MAX_SERIAL_DRAIN_SIZE)); ++j) {
+          Serial2.read();
+        }
       }
       // Process the message
       ActuatorMessage new_cmd;
