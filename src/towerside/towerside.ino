@@ -10,6 +10,8 @@
   uint8_t I2CrxBuffer[32];
   uint8_t I2CtxBuffer[32];
 
+  static const uint8_t MAX_SERIAL_BUFFER_ATTEMPTS = UINT8_MAX;
+
   void setup() {
     Serial.begin(115200);
     Serial2.begin(9600);
@@ -36,11 +38,15 @@
     
     // We loop here so that the variables defined above are in scope
     while (true) {
+      // clear the buffer to a resonable size before parsing the data
+      uint8_t i = 0;
       // Drain all incoming bytes waiting in the hardware serial buffer
-      while (Serial2.available()) {
+      while (Serial2.available() && (i < MAX_SERIAL_BUFFER_ATTEMPTS)) {
         communicator.read_byte();
+        ++i;
+
         // Process the message
-        ActuatorMessage new_cmd;
+        ActuatorMessage new_cmd = {0};
         if (communicator.get_message(&new_cmd)) { // If a complete message was decoded
           // If we got the same message last time around (aka no RF interference) and we are armed, apply the command
           if (new_cmd == last_cmd && sensors::is_armed()) {
