@@ -32,6 +32,10 @@
 
     Communicator<SensorMessage, ActuatorMessage> communicator {Serial2, config::COMMUNICATION_RESET_MS};
     unsigned long last_sensor_msg_time = 0;
+
+    /* tower cloent side timing requirements */
+    unsigned long last_cmd_byte_time  = 0;
+
     // The current towerside state. Each tick we command all actuators to take the action specified by it
     ActuatorMessage current_cmd = build_safe_state(ActuatorMessage());
     ActuatorMessage last_cmd; // The last received message from clientside, used for error detection
@@ -43,6 +47,7 @@
       // Drain all incoming bytes waiting in the hardware serial buffer
       while (Serial2.available() && (i < MAX_SERIAL_BUFFER_ATTEMPTS)) {
         communicator.read_byte();
+        last_cmd_byte_time = millis();
         ++i;
 
         // Process the message
@@ -54,6 +59,11 @@
           }
           last_cmd = new_cmd;
         }
+      }
+
+      // check for comms reset
+      if ((millis() > (last_cmd_byte_time + config::COMMUNICATION_RESET_MS)) && (Serial2.available() == 0)) {
+        communicator.reset_buffer();
       }
       
 

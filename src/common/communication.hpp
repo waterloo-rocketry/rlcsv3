@@ -50,7 +50,7 @@ public:
         receive_buffer[buffer_position] = static_cast<uint8_t>(stream.read());
 
         if ((0 == buffer_position) && (receive_buffer[buffer_position] != 'W')) {
-          buffer_position = 0
+          buffer_position = 0;
         } else {
           ++buffer_position;
         }
@@ -64,6 +64,11 @@ public:
     }
 
     return false;
+  }
+
+  /* SHOULD ONLY BE USED WHEN ABSOLUTELY NECESSARY */
+  void reset_buffer() {
+    buffer_position = 0;
   }
 };
 
